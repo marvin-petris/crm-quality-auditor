@@ -16,6 +16,18 @@ Le raisonnement derrière les principaux choix techniques est documenté dans [D
 3. Génère un rapport détaillé (`rapport.md`) listant les clients concernés par leur ID, avec le détail de leurs anomalies
 4. Envoie uniquement les totaux (nombre de clients, nombre d'anomalies par champ) à l'API Claude (Anthropic) pour produire une synthèse en langage naturel, destinée à un lecteur non technique. Aucune donnée client (nom, email, téléphone, ID) n'est transmise au LLM.
 
+## Processus
+
+Le diagramme décrit l'outil dans un usage en entreprise : l'audit est lancé chaque mois par le responsable des données, qui crée un ticket de correction si des anomalies sont trouvées. Le planning et la création du ticket sont hors de l'outil.
+
+![Processus de l'audit qualité](docs/processus_audit.svg)
+
+Détail du contrôle de chaque client :
+
+![Contrôle d'un client](docs/processus_audit_controle.svg)
+
+Le modèle complet, au format BPMN 2.0, est dans [docs/processus_audit.bpmn](docs/processus_audit.bpmn). Il s'ouvre dans demo.bpmn.io ou dans Camunda Modeler.
+
 ## Prérequis
 
 - Python 3.10+
@@ -84,6 +96,10 @@ crm-quality-auditor/
 ├── rapport.md          # Rapport généré (recréé à chaque exécution, non versionné)
 ├── requirements.txt    # Dépendances Python
 ├── DECISIONS.md        # Journal des décisions techniques
+├── docs/
+│   ├── processus_audit.bpmn          # Modèle BPMN 2.0 du processus
+│   ├── processus_audit.svg           # Processus principal
+│   └── processus_audit_controle.svg  # Détail du contrôle d'un client
 ├── .env                # Clé API (non versionné)
 ├── .venv/              # Environnement virtuel Python (non versionné)
 ├── .gitignore
@@ -96,9 +112,11 @@ crm-quality-auditor/
 - **Email** : validation volontairement simple, sans expression régulière.
 - Le fichier d'entrée doit contenir une colonne `ID` : l'outil ne génère pas d'identifiants, il lit ceux de l'export.
 - Le rapport est écrasé à chaque exécution (pas d'historique).
+- La synthèse rédigée par Claude s'affiche seulement dans le terminal : elle n'est pas écrite dans `rapport.md`, que lit le responsable des données.
 
 ## Feuille de route
 
+- Écrire la synthèse de Claude dans `rapport.md`
 - Validation téléphone internationale (indicatifs pays, normalisation des séparateurs)
 - Validation email par expression régulière
 - Nouvelle règle de qualité : ID manquant ou en double dans l'export
